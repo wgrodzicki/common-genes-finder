@@ -4,6 +4,8 @@ from pathlib import Path
 folder_path = Path(sys.argv[1])
 file_format = sys.argv[2]
 
+is_common_for_all = True if input("Find common genes for all files? (y/n): ").lower() == "y" else False
+
 files_content = []
 
 for file in folder_path.glob(f"*{file_format}"):
@@ -50,18 +52,39 @@ for i in range(file_count):
 
                 print(f"Current target gene: {current_target_gene}")
 
+                presence_in_file_counter = 1
+
                 for next_target_genes in target_genes_from_files[j]:
 
                     if current_target_gene in next_target_genes:
-                    
+
+                        presence_in_file_counter += 1
+
                         if current_target_gene not in common_genes:
-                            common_genes.append(current_target_gene)
+                            
+                            if is_common_for_all:
+
+                                if presence_in_file_counter == file_count:
+                                    common_genes.append(current_target_gene)
+                                else:
+                                    continue
+                            else:
+                                common_genes.append(current_target_gene)
 
 print("Common target genes across all files:")
 print(common_genes)
 
 # Save common genes to a file
-output_file = folder_path / "common_target_genes.txt"
+if common_genes is None or len(common_genes) == 0:
+    print("No common genes found. Exiting without creating an output file.")
+    sys.exit(0)
+    
+file_name = input("Enter the name for the output file (without extension): ")
+
+if file_name == "":
+    file_name = "common_genes"
+
+output_file = folder_path / f"{file_name}.txt"
 
 with open(output_file, "w") as f:
     for gene in common_genes:
