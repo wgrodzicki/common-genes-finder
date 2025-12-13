@@ -1,3 +1,7 @@
+# Finds common genes across multiple files in a specified folder.
+# User can choose to find genes common to all files or any files.
+# The provided data should be tab-delimited.
+
 import sys
 from pathlib import Path
 
@@ -5,6 +9,7 @@ folder_path = Path(sys.argv[1])
 file_format = sys.argv[2]
 
 is_common_for_all = True if input("Find common genes for all files? (y/n): ").lower() == "y" else False
+skip_header = True if input("Skip headers in files? (y/n): ").lower() == "y" else False
 
 files_content = []
 
@@ -18,8 +23,10 @@ for file_content in files_content:
     lines = file_content.strip().split("\n")
 
     genes_from_file = []
+
+    start_index = 1 if skip_header else 0
     
-    for line in lines[1:]:
+    for line in lines[start_index:]:
 
         line_content = line.strip().split("\t")
         line_content = [item for item in line_content if item]
